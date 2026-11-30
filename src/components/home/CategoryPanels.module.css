@@ -1,8 +1,11 @@
-/* 가로 펼침 패널: 고른 패널이 넓어지고(flex-grow) 나머지는 좁은 띠로 접힌다. 늘 어두운 사진 위 흰 글자 (data-zone="night" 구역 안) */
+/* 가로 펼침 패널: 고른 패널이 넓어지고(flex-grow) 나머지는 좁은 띠로 접힌다. 늘 어두운 사진 위 흰 글자 (data-zone="night" 구역 안)
+   패널 사이 경계는 수직이 아니라 사선(/)이다 (2026-11-30 사용자 요청): 패널을 평행사변형으로 잘라 내고(clip-path),
+   기운 만큼(--slant) 옆 패널과 겹쳐 놓아 사선끼리 맞물린다. 양 끝 패널의 바깥쪽 변은 곧게 둔다 */
 .panels {
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --slant: clamp(40px, 5vw, 84px); /* 위아래로 어긋나는 가로 거리 */
+  --seam: 3px; /* 사선 사이 틈 */
   display: flex;
-  gap: 2px;
   height: clamp(440px, 52vw, 680px);
   background: var(--bg);
 }
@@ -14,7 +17,18 @@
   overflow: hidden;
   isolation: isolate;
   color: #fff;
+  margin-right: calc(var(--seam) - var(--slant));
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
   transition: flex-grow 0.8s var(--ease);
+
+  &:first-child {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  }
+
+  &:last-child {
+    margin-right: 0;
+    clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+  }
 
   &[data-active] {
     flex-grow: 3.4;
@@ -55,7 +69,12 @@
   position: absolute;
   z-index: 2;
   top: 20px;
-  left: 22px;
+  left: calc(22px + var(--slant));
+
+  .panel:first-child & {
+    left: 22px;
+  }
+
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 600;
@@ -67,7 +86,7 @@
 .vertical {
   position: absolute;
   z-index: 2;
-  left: 50%;
+  left: calc(50% - var(--slant) / 2);
   bottom: 24px;
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 2.6vw, 2.6rem);
@@ -76,6 +95,10 @@
   writing-mode: vertical-rl;
   transform: translateX(-50%) rotate(180deg);
   transition: opacity 0.4s var(--ease) 0.2s;
+
+  .panel:last-child & {
+    left: 50%;
+  }
 
   .panel[data-active] & {
     opacity: 0;
@@ -88,7 +111,12 @@
   position: absolute;
   z-index: 2;
   left: clamp(20px, 2.4vw, 36px);
-  right: clamp(20px, 2.4vw, 36px);
+  right: calc(clamp(20px, 2.4vw, 36px) + var(--slant));
+
+  .panel:last-child & {
+    right: clamp(20px, 2.4vw, 36px);
+  }
+
   bottom: clamp(20px, 2.4vw, 32px);
   display: flex;
   align-items: end;
@@ -156,6 +184,8 @@
 @media (max-width: 860px) {
   /* 휴대폰: 한 화면 안에 세 패널. 펼친 패널이 대부분을 쓰고 접힌 둘은 세로 글자 띠 */
   .panels {
+    --slant: 34px;
+    --seam: 2px;
     height: min(128vw, 560px);
   }
 
@@ -163,16 +193,25 @@
     flex-grow: 4.2;
   }
 
+  /* 접힌 패널의 번호는 윗변 가운데 (첫 패널만 윗변이 온전하다) */
   .index {
     top: 14px;
-    left: 50%;
+    left: calc(50% + var(--slant) / 2);
     transform: translateX(-50%);
     font-size: 12px;
   }
 
+  .panel:first-child .index {
+    left: 50%;
+  }
+
   .panel[data-active] .index {
-    left: 18px;
+    left: calc(18px + var(--slant));
     transform: none;
+  }
+
+  .panel[data-active]:first-child .index {
+    left: 18px;
   }
 
   .vertical {
@@ -182,9 +221,13 @@
 
   .content {
     left: 18px;
-    right: 14px;
+    right: calc(14px + var(--slant));
     bottom: 18px;
     gap: 10px;
+  }
+
+  .panel:last-child .content {
+    right: 14px;
   }
 
   .text b {
