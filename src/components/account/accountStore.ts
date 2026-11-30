@@ -21,6 +21,9 @@ type State = {
  * (담겼다는 것을 바로 알게). 처음 불러올 때와 줄어들 때는 보내지 않는다
  */
 export const CART_ADDED_EVENT = "skz:cart-added";
+/** 찜한 상품이 늘었을 때 보내는 신호 (퀵메뉴 동그라미가 한 번 문다). 처음 불러올 때와 뺄 때는 보내지 않는다 */
+export const WISH_ADDED_EVENT = "skz:wish-added";
+let wishesKnown = false;
 let cartKnown = false; // 장바구니 개수를 한 번이라도 불러왔는가 (처음 불러올 때는 '늘었다'고 보지 않는다)
 
 const initial: State = { status: "loading", me: null, cartCount: 0, wishes: new Map() };
@@ -59,7 +62,10 @@ export async function refreshCart(locale: Locale) {
 export async function refreshWishes(locale: Locale) {
   try {
     const wishes = await api<BeProduct[]>("/wishes", { locale });
+    const grew = wishesKnown && wishes.length > state.wishes.size;
+    wishesKnown = true;
     set({ wishes: new Map(wishes.map((product) => [product.sku, product.id])) });
+    if (grew) window.dispatchEvent(new Event(WISH_ADDED_EVENT));
   } catch {
     // 위시리스트도 마찬가지
   }
@@ -72,6 +78,7 @@ export function setMe(me: Me) {
 export async function logout() {
   await fetch("/api/auth/logout", { method: "POST" });
   cartKnown = false;
+  wishesKnown = false;
   set({ status: "guest", me: null, cartCount: 0, wishes: new Map() });
 }
 

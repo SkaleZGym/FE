@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import Image from "next/image";
 import { images, kakaoChannelUrl } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
-import { CART_ADDED_EVENT, signOut, useAccount } from "./account/accountStore";
+import { CART_ADDED_EVENT, WISH_ADDED_EVENT, signOut, useAccount } from "./account/accountStore";
 import styles from "./QuickMenu.module.css";
 import { switchTheme, useTheme } from "./ThemeToggle";
 
@@ -67,10 +67,14 @@ export default function QuickMenu({ locale, labels, introDim = false }: Props) {
     setOpen((value) => !value);
   };
 
-  // 장바구니에 담기면 동그라미도 한 번 문다 (헤더 숫자와 같이)
+  // 장바구니에 담거나 찜하면 동그라미도 한 번 문다 (헤더 숫자·찜 버튼과 같이)
   useEffect(() => {
     window.addEventListener(CART_ADDED_EVENT, bite);
-    return () => window.removeEventListener(CART_ADDED_EVENT, bite);
+    window.addEventListener(WISH_ADDED_EVENT, bite);
+    return () => {
+      window.removeEventListener(CART_ADDED_EVENT, bite);
+      window.removeEventListener(WISH_ADDED_EVENT, bite);
+    };
   }, []);
 
   // 위에서 아래 순서. 펼칠 때는 아래(동그란 버튼에 가까운 것)부터 올라온다

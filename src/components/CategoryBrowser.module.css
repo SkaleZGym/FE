@@ -310,6 +310,170 @@
   }
 }
 
+/* ---------- 찜 버튼: 사진 오른쪽 위 하트. 찜하면 송곳니가 팍 물었다 놓고 하트가 빨갛게 찬다 (헤더 장바구니 숫자와 같은 동작) ---------- */
+.item {
+  position: relative;
+}
+
+.wish {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  /* 사진이 밝든 어둡든 하트가 보이게 어두운 반투명 받침 */
+  background: rgb(10 15 29 / 0.42);
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+
+  & svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    transition:
+      fill 0.25s ease-out,
+      stroke 0.25s ease-out,
+      transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  &:hover {
+    background: rgb(10 15 29 / 0.7);
+  }
+
+  &:active svg {
+    transform: scale(0.88);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"] svg {
+    fill: var(--red);
+    stroke: var(--red);
+  }
+
+  &[aria-busy] {
+    cursor: progress;
+  }
+
+  /* 송곳니 (위·아래). 평소에는 버튼 밖에 숨어 있다 */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 56%;
+    background: var(--red);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  &::before {
+    top: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 48%, 87.5% 100%, 75% 48%, 62.5% 100%, 50% 48%, 37.5% 100%, 25% 48%, 12.5% 100%, 0 48%);
+    transform: translateY(-105%);
+  }
+
+  &::after {
+    bottom: 0;
+    clip-path: polygon(0 100%, 100% 100%, 100% 52%, 87.5% 0, 75% 52%, 62.5% 0, 50% 52%, 37.5% 0, 25% 52%, 12.5% 0, 0 52%);
+    transform: translateY(105%);
+  }
+
+  &[data-bite] {
+    animation: wish-flash 0.6s ease-out;
+
+    & svg {
+      animation: wish-pop 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    &::before {
+      animation: wish-jaw-top 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+    }
+
+    &::after {
+      animation: wish-jaw-bottom 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+    }
+  }
+}
+
+@keyframes wish-jaw-top {
+  0% {
+    opacity: 1;
+    transform: translateY(-105%);
+  }
+  34%,
+  48% {
+    opacity: 1;
+    transform: translateY(-6%); /* 꽉 맞물린 자리 */
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-105%);
+  }
+}
+
+@keyframes wish-jaw-bottom {
+  0% {
+    opacity: 1;
+    transform: translateY(105%);
+  }
+  34%,
+  48% {
+    opacity: 1;
+    transform: translateY(6%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+}
+
+/* 물린 뒤 하트가 크게 튀어나왔다 제자리로 */
+@keyframes wish-pop {
+  0%,
+  44% {
+    transform: scale(0.7);
+  }
+  68% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 무는 순간 버튼 둘레로 빨간 빛이 퍼진다 */
+@keyframes wish-flash {
+  40% {
+    box-shadow: 0 0 0 0 rgb(224 38 27 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgb(224 38 27 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish[data-bite],
+  .wish[data-bite] svg,
+  .wish[data-bite]::before,
+  .wish[data-bite]::after {
+    animation: none;
+  }
+}
+
 .name {
   font-size: 14px;
   font-weight: 700;
@@ -448,5 +612,18 @@
   .grid[data-view="small"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px 6px;
+  }
+
+  /* 3열 작은 카드에서는 찜 버튼도 작게 (사진을 덜 가리게) */
+  .grid[data-view="small"] .wish {
+    top: 4px;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 }

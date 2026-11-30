@@ -2,11 +2,16 @@
 
 import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
+import type { Locale } from "@/i18n/config";
+import { api, ApiError, loginHref } from "@/lib/client";
+import { refreshWishes, useAccount } from "./account/accountStore";
 import styles from "./CategoryBrowser.module.css";
 
 /** 서버에서 언어·통화에 맞게 가공해서 넘기는 상품 데이터 */
 export type BrowserItem = {
   id: number;
+  /** BE 상품 코드 (찜한 상품인지 볼 때 쓴다) */
+  sku: string;
   image: string;
   name: string;
   fit: string;
@@ -38,12 +43,15 @@ export type BrowserLabels = {
   sale: string;
   soldOutTag: string;
   newTag: string;
+  /** 찜 버튼 이름 (찜하기 · 찜 빼기) */
+  wish: string;
+  unwish: string;
   pager: { prev: string; next: string; page: string };
 };
 
 type Props = {
-  /** 카드를 누르면 가는 상세 페이지 주소용 */
-  locale: string;
+  /** 카드를 누르면 가는 상세 페이지 주소, 찜하기 요청에 쓴다 */
+  locale: Locale;
   items: BrowserItem[];
   /** 사이즈 필터 순서 (S, M, L …) */
   sizeOrder: string[];
@@ -78,6 +86,35 @@ export default function CategoryBrowser({ locale, items, sizeOrder, labels }: Pr
   };
   const [view, setView] = useState<View>("large");
   const [filterOpen, setFilterOpen] = useState(false);
+
+  // 찜: 카드 오른쪽 위 하트. 손님은 로그인 화면으로. 찜에 성공하면 그 버튼을 '팍' 문다 (장바구니 숫자와 같은 동작)
+  const account = useAccount(locale);
+  const [wishing, setWishing] = useState<Set<number>>(new Set());
+  const toggleWish = async (item: BrowserItem, button: HTMLButtonElement) => {
+    const goLogin = () => window.location.assign(loginHref(locale, window.location.pathname + window.location.search));
+    if (account.status === "guest") return goLogin();
+    if (wishing.has(item.id)) return;
+    const wished = account.wishes.has(item.sku);
+    setWishing((current) => new Set(current).add(item.id));
+    try {
+      await api(`/wishes/${item.id}`, { method: wished ? "DELETE" : "PUT", locale });
+      await refreshWishes(locale);
+      if (!wished) {
+        // 속성을 뗐다가 다시 붙여 매번 처음부터
+        button.removeAttribute("data-bite");
+        void button.offsetWidth;
+        button.setAttribute("data-bite", "");
+      }
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) goLogin();
+    } finally {
+      setWishing((current) => {
+        const next = new Set(current);
+        next.delete(item.id);
+        return next;
+      });
+    }
+  };
 
   // 필터 항목과 개수는 이 카테고리 전체 기준 (다른 필터를 골라도 숫자가 흔들리지 않게)
   const groups = useMemo(() => {
@@ -204,7 +241,7 @@ export default function CategoryBrowser({ locale, items, sizeOrder, labels }: Pr
           ) : (
             <ul className={styles.grid} data-view={view} id="category-grid">
               {shown.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} className={styles.item}>
                   <a className={styles.card} href={`/${locale}/product/${item.id}`} data-soldout={item.soldOut || undefined}>
                     <span className={styles.image} data-sheen="">
                       <Image
@@ -226,6 +263,21 @@ export default function CategoryBrowser({ locale, items, sizeOrder, labels }: Pr
                       {item.listPrice && <s>{item.listPrice}</s>}
                     </span>
                   </a>
+                  {/* 링크 안에 버튼을 넣을 수 없어 카드 옆에 두고 사진 오른쪽 위에 얹는다 */}
+                  <button
+                    type="button"
+                    className={styles.wish}
+                    aria-pressed={account.wishes.has(item.sku)}
+                    aria-label={account.wishes.has(item.sku) ? labels.unwish : labels.wish}
+                    title={account.wishes.has(item.sku) ? labels.unwish : labels.wish}
+                    aria-busy={wishing.has(item.id) || undefined}
+                    onClick={(event) => void toggleWish(item, event.currentTarget)}
+                    onAnimationEnd={(event) => event.target === event.currentTarget && event.currentTarget.removeAttribute("data-bite")}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20.5 4.2 12.9a4.9 4.9 0 0 1 0-7 4.8 4.8 0 0 1 6.9 0l.9.9.9-.9a4.8 4.8 0 0 1 6.9 0 4.9 4.9 0 0 1 0 7Z" />
+                    </svg>
+                  </button>
                 </li>
               ))}
             </ul>

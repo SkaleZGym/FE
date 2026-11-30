@@ -47,6 +47,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/shop/[
 
   const items: BrowserItem[] = products.map((product) => ({
     id: product.id,
+    sku: product.sku,
     image: product.image,
     name: product.name,
     fit: dict.fit[product.fit],
@@ -113,6 +114,8 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/shop/[
             soldOutTag: dict.shelves.soldOut,
             pager: dict.pager,
             newTag: "NEW",
+            wish: dict.panel.wish,
+            unwish: dict.panel.unwish,
           }}
         />
       </main>
