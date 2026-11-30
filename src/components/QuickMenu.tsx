@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import Image from "next/image";
 import { images, kakaoChannelUrl } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
-import { signOut, useAccount } from "./account/accountStore";
+import { CART_ADDED_EVENT, signOut, useAccount } from "./account/accountStore";
 import styles from "./QuickMenu.module.css";
 import { switchTheme, useTheme } from "./ThemeToggle";
 
@@ -55,15 +55,23 @@ export default function QuickMenu({ locale, labels, introDim = false }: Props) {
   }, [open]);
 
   // 바이트: 누를 때마다 처음부터 다시 (속성을 뗐다가 한 프레임 뒤 다시 붙인다)
-  const toggle = () => {
+  const bite = () => {
     const fab = fabRef.current;
-    if (fab) {
-      fab.removeAttribute("data-bite");
-      void fab.offsetWidth;
-      fab.setAttribute("data-bite", "");
-    }
+    if (!fab) return;
+    fab.removeAttribute("data-bite");
+    void fab.offsetWidth;
+    fab.setAttribute("data-bite", "");
+  };
+  const toggle = () => {
+    bite();
     setOpen((value) => !value);
   };
+
+  // 장바구니에 담기면 동그라미도 한 번 문다 (헤더 숫자와 같이)
+  useEffect(() => {
+    window.addEventListener(CART_ADDED_EVENT, bite);
+    return () => window.removeEventListener(CART_ADDED_EVENT, bite);
+  }, []);
 
   // 위에서 아래 순서. 펼칠 때는 아래(동그란 버튼에 가까운 것)부터 올라온다
   const items: Item[] = [

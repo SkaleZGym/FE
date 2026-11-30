@@ -105,6 +105,96 @@
   white-space: nowrap;
 }
 
+/* 장바구니 숫자: 담기면 위아래 송곳니가 팍 물었다 놓고, 숫자가 빨갛게 움찔한다 (퀵메뉴 바이트와 같은 동작. 스크립트가 data-bite 를 붙인다) */
+.count {
+  position: relative;
+  display: inline-block;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    height: 62%;
+    background: var(--red);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* 아래로 향한 송곳니 3개 */
+  &::before {
+    top: -2px;
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 83% 100%, 67% 45%, 50% 100%, 33% 45%, 17% 100%, 0 45%);
+    transform: translateY(-120%);
+  }
+
+  /* 위로 향한 송곳니 3개 */
+  &::after {
+    bottom: -2px;
+    clip-path: polygon(0 100%, 100% 100%, 100% 55%, 83% 0, 67% 55%, 50% 0, 33% 55%, 17% 0, 0 55%);
+    transform: translateY(120%);
+  }
+
+  &[data-bite] {
+    animation: count-pop 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+
+    &::before {
+      animation: count-jaw-top 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+    }
+
+    &::after {
+      animation: count-jaw-bottom 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+    }
+  }
+}
+
+@keyframes count-jaw-top {
+  0% {
+    opacity: 1;
+    transform: translateY(-120%);
+  }
+  34%,
+  48% {
+    opacity: 1;
+    transform: translateY(-6%); /* 꽉 맞물린 자리 */
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120%);
+  }
+}
+
+@keyframes count-jaw-bottom {
+  0% {
+    opacity: 1;
+    transform: translateY(120%);
+  }
+  34%,
+  48% {
+    opacity: 1;
+    transform: translateY(6%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120%);
+  }
+}
+
+/* 물린 순간 움츠렸다가 빨갛게 커지며 돌아온다 */
+@keyframes count-pop {
+  36% {
+    transform: scale(0.82);
+  }
+  62% {
+    color: var(--red);
+    transform: scale(1.4);
+  }
+  100% {
+    transform: none;
+  }
+}
+
 /* 로그인 여부를 알기 전에는 글자를 숨겨 '로그인'→'MY'로 깜빡이지 않게 */
 .account {
   opacity: 0;
@@ -233,6 +323,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .count[data-bite],
+  .count[data-bite]::before,
+  .count[data-bite]::after {
+    animation: none;
+  }
+
   .header[data-intro-dim] {
     opacity: 1;
     visibility: visible;

@@ -16,6 +16,13 @@ type State = {
   wishes: Map<string, number>;
 };
 
+/**
+ * 장바구니에 담겨 개수가 늘었을 때 window 로 보내는 신호. 헤더의 장바구니 숫자와 퀵메뉴 동그라미가 '팍' 무는 반응을 한다
+ * (담겼다는 것을 바로 알게). 처음 불러올 때와 줄어들 때는 보내지 않는다
+ */
+export const CART_ADDED_EVENT = "skz:cart-added";
+let cartKnown = false; // 장바구니 개수를 한 번이라도 불러왔는가 (처음 불러올 때는 '늘었다'고 보지 않는다)
+
 const initial: State = { status: "loading", me: null, cartCount: 0, wishes: new Map() };
 let state = initial;
 let started = false;
@@ -39,7 +46,11 @@ export async function refreshAccount(locale: Locale) {
 export async function refreshCart(locale: Locale) {
   try {
     const cart = await api<Cart>("/cart", { locale });
-    set({ cartCount: cart.items.reduce((sum, item) => sum + item.quantity, 0) });
+    const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+    const grew = cartKnown && count > state.cartCount;
+    cartKnown = true;
+    set({ cartCount: count });
+    if (grew) window.dispatchEvent(new Event(CART_ADDED_EVENT));
   } catch {
     // 장바구니 개수는 못 불러와도 화면을 막지 않는다
   }
@@ -60,6 +71,7 @@ export function setMe(me: Me) {
 
 export async function logout() {
   await fetch("/api/auth/logout", { method: "POST" });
+  cartKnown = false;
   set({ status: "guest", me: null, cartCount: 0, wishes: new Map() });
 }
 

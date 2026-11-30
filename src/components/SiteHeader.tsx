@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
-import { signOut, useAccount } from "./account/accountStore";
+import { CART_ADDED_EVENT, signOut, useAccount } from "./account/accountStore";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import styles from "./SiteHeader.module.css";
@@ -26,6 +26,20 @@ export default function SiteHeader({ locale, logo, nav, labels, introDim = false
   const account = useAccount(locale);
   const member = account.status === "member";
   const accountLink = { label: member ? labels.my : labels.login, href: member ? `/${locale}/mypage` : `/${locale}/login` };
+
+  // 장바구니에 담기면 숫자를 '팍' 문다 (속성을 뗐다가 다시 붙여 매번 처음부터)
+  const countRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const onAdded = () => {
+      const count = countRef.current;
+      if (!count) return;
+      count.removeAttribute("data-bite");
+      void count.offsetWidth;
+      count.setAttribute("data-bite", "");
+    };
+    window.addEventListener(CART_ADDED_EVENT, onAdded);
+    return () => window.removeEventListener(CART_ADDED_EVENT, onAdded);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -73,7 +87,10 @@ export default function SiteHeader({ locale, logo, nav, labels, introDim = false
             {accountLink.label}
           </a>
           <a href={`/${locale}/cart`} className={styles.cart}>
-            {labels.cart} <span>({account.cartCount})</span>
+            {labels.cart}{" "}
+            <span ref={countRef} className={styles.count} onAnimationEnd={(event) => event.target === event.currentTarget && event.currentTarget.removeAttribute("data-bite")}>
+              ({account.cartCount})
+            </span>
           </a>
           <button
             type="button"
