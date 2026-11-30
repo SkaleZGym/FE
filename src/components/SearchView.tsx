@@ -108,7 +108,7 @@ function Grid({ locale, items, labels }: { locale: Locale; items: SearchItem[]; 
       {items.map((item) => (
         <li key={item.id}>
           <a className={styles.card} href={`/${locale}/product/${item.id}`} data-soldout={item.soldOut || undefined}>
-            <span className={styles.image}>
+            <span className={styles.image} data-sheen="">
               <Image src={item.image} alt="" fill sizes="(max-width: 860px) 50vw, 25vw" />
               {item.soldOut ? <span className={styles.tag}>{labels.soldOut}</span> : item.listPrice && <span className={styles.tag} data-tone="red">{labels.sale}</span>}
             </span>

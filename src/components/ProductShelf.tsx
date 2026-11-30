@@ -85,7 +85,7 @@ export default function ProductShelf({ id, title, flip, ranked, items, moreHref,
                 openProduct(item.id);
               }}
             >
-              <span className={styles.image}>
+              <span className={styles.image} data-sheen="">
                 <Image src={item.image} alt="" fill sizes="(max-width: 860px) 50vw, (max-width: 1100px) 30vw, 20vw" />
                 {ranked && <span className={styles.rank}>{String(index + 1).padStart(2, "0")}</span>}
                 {item.soldOut ? (

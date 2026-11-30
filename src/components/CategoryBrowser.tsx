@@ -206,7 +206,7 @@ export default function CategoryBrowser({ locale, items, sizeOrder, labels }: Pr
               {shown.map((item) => (
                 <li key={item.id}>
                   <a className={styles.card} href={`/${locale}/product/${item.id}`} data-soldout={item.soldOut || undefined}>
-                    <span className={styles.image}>
+                    <span className={styles.image} data-sheen="">
                       <Image
                         src={item.image}
                         alt=""
