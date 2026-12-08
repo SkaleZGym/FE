@@ -518,6 +518,7 @@
     "mailOrder": "통신판매업신고번호",
     "bizInfo": "사업자정보확인",
     "address": "주소",
+    "phone": "전화번호",
     "contact": "고객센터",
     "email": "이메일",
     "terms": "이용약관",

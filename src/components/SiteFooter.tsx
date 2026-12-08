@@ -18,6 +18,8 @@ export default async function SiteFooter({ locale, labels }: { locale: Locale; l
     [labels.businessNumber, business.businessNumber],
     [labels.mailOrder, business.mailOrder],
     [labels.address, business.address],
+    // 전화번호: 카드사 심사에서 하단 사업자 정보 안에 꼭 있어야 한다 (포스타트 미비 안내, 2026-12-08). 위 고객센터 칸과 같은 번호
+    [labels.phone, business.contact],
     [labels.privacyOfficer, business.ceo],
     [labels.hosting, business.hosting],
   ];

@@ -288,13 +288,15 @@ export const sizeOrder = ["S", "M", "L", "XL", "2XL", "3XL", "FREE"];
 /** 트렌드 배너 배경 사진 */
 export const trendImageId = 270;
 
-// TODO: 대표님 확인 필요 — 기존 사이트 하단에 주소가 두 가지로 표기되어 있음
+/** 사업자 정보 (푸터 법정 표기 · 약관 · 검색용 정보가 함께 쓴다) */
 export const business = {
   company: "스케일즈(SKALEZ)",
   ceo: "하정권",
   businessNumber: "263-64-00511",
-  mailOrder: "제 2021-경기파주-2436 호",
-  address: "경기 고양시 덕양구 서삼릉길 340-1 (원흥동) 1층",
+  // 통신판매업신고증(영등포구청, 2026-11-17)과 사업자등록증(동작세무서, 2026-12-01)에 적힌 그대로.
+  // 카드사 심사에서 하단 주소가 사업자등록증 주소와 글자까지 같아야 한다 (포스타트 미비 안내, 2026-12-08)
+  mailOrder: "제 2026-서울영등포-2551 호",
+  address: "서울특별시 영등포구 도신로60길 8 (신길동)",
   contact: "010-5817-8169",
   email: "skalez@naver.com",
   hosting: "Amazon Web Services, Inc.",

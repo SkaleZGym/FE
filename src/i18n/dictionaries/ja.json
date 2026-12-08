@@ -518,6 +518,7 @@
     "mailOrder": "通信販売業申告番号",
     "bizInfo": "事業者情報確認",
     "address": "所在地",
+    "phone": "電話番号",
     "contact": "カスタマーサービス",
     "email": "メール",
     "terms": "利用規約",
